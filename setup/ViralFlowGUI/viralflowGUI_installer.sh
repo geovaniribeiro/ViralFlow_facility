@@ -96,7 +96,7 @@ declare -A VIRUS_DB=(
 for VIRUS in "${!VIRUS_DB[@]}"; do
     GENOME="${VIRUS_DB[$VIRUS]}"
     echo "→ Instalando banco para: $VIRUS (genoma $GENOME)..."
-    viralflow -add_entry_to_snpeff --org_name "$VIRUS" --genome_code "$GENOME"
+    viralflow add_entry_to_snpeff --org_name "$VIRUS" --genome_code "$GENOME"
 done
 
 echo ""

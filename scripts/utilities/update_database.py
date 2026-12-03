@@ -9,7 +9,7 @@ def atualizar_banco_dados():
         # Executar o comando dentro do ambiente Micromamba sem precisar ativá-lo no shell
         comando = [
             "micromamba", "run", "-n", "viralflow", "bash", "-c",
-            "viralflow -update_pangolin && viralflow -update_pangolin_data"
+            "viralflow update-pangolin && viralflow update-pangolin_data"
         ]
 
         subprocess.run(comando, check=True)

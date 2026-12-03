@@ -43,18 +43,49 @@ def atualizar_viralflow():
         git clone https://github.com/WallauBioinfo/ViralFlow
         cd ViralFlow/
 
-        yes | micromamba env create -f envs/env.yml --yes
+    # Criar env_adapted.yml sem risco de erro de indentação
+        printf '%s\n' \
+          "name: viralflow" \
+          "channels:" \
+          "  - wallaulab" \
+          "  - conda-forge" \
+          "  - bioconda" \
+          "  - pkgs/main" \
+          "  - conda-forge/label/main" \
+          "  - conda-forge/label/cf201901" \
+          "  - bioconda/label/cf201901" \
+          "dependencies:" \
+          "  - python>=3.8" \
+          "  - pip" \
+          "  - setuptools" \
+          "  - wheel" \
+          "  - biopython" \
+          "  - numpy" \
+          "  - pandas" \
+          "  - nextflow=22.04.0" \
+          "  - entrez-direct" \
+          "  - openjdk=17" \
+          "  - procps-ng" \
+          "  - spython=0.3.1" \
+          "  - singularityce=3.11.4" > envs/amd64.yml
+
+        yes | micromamba env create -f envs/amd64.yml --yes
         micromamba activate viralflow
 
         # Instalar o ViralFlow no modo de desenvolvimento
         pip install -e .
 
-        # Criar link simbólico para unsquashfs
-        sudo ln -sf /usr/bin/unsquashfs /usr/local/bin/unsquashfs
+        # Criar links simbólicos para mksquashfs e unsquashfs
+        MKSQUASHFS_BIN=$([ -x /usr/bin/mksquashfs ] && echo "/usr/bin/mksquashfs" || echo "$CONDA_PREFIX/bin/mksquashfs")
+        UNSQUASHFS_BIN=$([ -x /usr/bin/unsquashfs ] && echo "/usr/bin/unsquashfs" || echo "$CONDA_PREFIX/bin/unsquashfs")
+        sudo ln -sf "$MKSQUASHFS_BIN" /usr/local/bin/mksquashfs
+        sudo ln -sf "$UNSQUASHFS_BIN" /usr/local/bin/unsquashfs
+
+        #instalar Singularity manualmente
+        yes | micromamba install -c wallaulab singularityce --yes
 
         # Baixar imagem e construir os containers
-        yes | viralflow -build_containers
-
+        yes | viralflow build-containers
         """
 
         subprocess.run(["bash", "-c", comando], check=True)
